@@ -55,9 +55,3 @@ Mở trình duyệt tại: **http://127.0.0.1:8000**
 ├── outputs/            # Kết quả xuất ra
 └── settings.json       # Cài đặt người dùng (tự động tạo/lưu)
 ```
-
-## Chạy bằng Docker
-
-```bash
-docker compose up -d --build
-```
