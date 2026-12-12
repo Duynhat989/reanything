@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RvAnything</title>
+  <link rel="icon" type="image/png" href="/static/icon.png" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/static/icon.png" class="brand-icon" alt="RvAnything" />
+        <span>RvAnything</span>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Chế độ</div>
+        <div class="segmented" id="modeSwitch">
+          <button type="button" class="seg-btn active" data-mode="video">Video (logo cố định)</button>
+          <button type="button" class="seg-btn" data-mode="image">Ảnh</button>
+        </div>
+      </div>
+
+      <!-- Video Controls -->
+      <div id="videoSidebarSection" class="mode-section">
+        <div class="field-label">Chọn video</div>
+        <button type="button" id="btnPickVideo" class="btn btn-secondary btn-full">Chọn file video…</button>
+        <div id="pickedVideoBadge" class="selected-file hidden">
+          <div class="selected-file-name" id="pickedVideoName"></div>
+          <div class="selected-file-path" id="pickedVideoPath"></div>
+          <button type="button" id="btnClearVideo" class="btn btn-ghost btn-sm btn-full">Bỏ chọn video</button>
+        </div>
+
+        <details class="mini-details">
+          <summary>Hoặc dán đường dẫn</summary>
+          <div class="path-row">
+            <input type="text" id="typedVideoPath" placeholder="/path/to/video.mp4" />
+            <button type="button" id="btnLoadTypedVideo" class="btn btn-secondary btn-sm">Mở</button>
+          </div>
+        </details>
+
+        <div class="field-group">
+          <div class="slider-head">
+            <span class="field-label">Frame xử lý song song</span>
+            <span class="slider-val" id="workersVal">2</span>
+          </div>
+          <input type="range" id="workersSlider" min="1" max="80" value="2" />
+        </div>
+
+        <button type="button" id="btnRunVideo" class="btn btn-primary btn-full">Xóa logo trên video</button>
+      </div>
+
+      <!-- Image Controls -->
+      <div id="imageSidebarSection" class="mode-section hidden">
+        <div class="field-label">Chọn ảnh</div>
+        <label class="file-drop-btn">
+          <input type="file" id="imageFileInput" accept="image/png,image/jpeg,image/jpg" hidden />
+          <span>Tải ảnh lên (PNG, JPG)…</span>
+        </label>
+        <div id="pickedImageBadge" class="selected-file hidden">
+          <div class="selected-file-name" id="pickedImageName"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="downloadFmt">Định dạng tải</label>
+          <select id="downloadFmt">
+            <option value="png" selected>png</option>
+            <option value="jpg">jpg</option>
+          </select>
+        </div>
+
+        <button type="button" id="btnRunImage" class="btn btn-primary btn-full">Xóa vật thể</button>
+      </div>
+
+      <!-- Collapsible Processing Settings (default collapsed) -->
+      <details class="settings-accordion" id="processingSettingsDetails">
+        <summary>Cài đặt xử lý</summary>
+        <div class="settings-body">
+          <div class="field-group">
+            <label class="field-label" for="deviceSelect">Chạy trên</label>
+            <select id="deviceSelect"></select>
+            <div class="field-hint" id="deviceHint">Đang dùng: ...</div>
+          </div>
+
+          <div class="field-group">
+            <div class="slider-head">
+              <span class="field-label">Cỡ bút vẽ</span>
+              <span class="slider-val" id="strokeVal">30</span>
+            </div>
+            <input type="range" id="strokeSlider" min="1" max="100" value="30" />
+          </div>
+
+          <hr class="sep" />
+
+          <div class="field-label">Khung xử lý</div>
+          <label class="toggle-row">
+            <input type="checkbox" id="cropEnabledToggle" checked />
+            <span>Crop góc phải dưới (tăng tốc)</span>
+          </label>
+          <div id="cropSizeGroup" class="field-group">
+            <label class="field-label" for="cropSizeInput">Kích thước khung (px)</label>
+            <input type="number" id="cropSizeInput" min="64" max="2048" step="10" value="250" />
+          </div>
+          <div id="fullFrameHint" class="field-hint hidden">Đang dùng: toàn bộ khung hình (Full frame)</div>
+        </div>
+      </details>
+
+      <div class="sidebar-footer-actions">
+        <button type="button" id="btnManageMasks" class="btn btn-secondary btn-full">Quản lý mask</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-area">
+      <!-- Top Header Bar -->
+      <header class="topbar-row">
+        <div class="app-topbar">
+          <div class="topbar-brand-wrap">
+            <img src="/static/icon.png" class="brand-icon topbar-icon" alt="RvAnything" />
+            <div>
+              <div class="app-topbar-title">RvAnything</div>
+              <div class="app-topbar-sub">Xóa logo &amp; vật thể trên video / ảnh bằng AI</div>
+            </div>
+          </div>
+          <div class="app-pills">
+            <span class="app-pill" id="pillMode">Video</span>
+            <span class="app-pill" id="pillDevice">CPU</span>
+            <span class="app-pill" id="pillCrop">Crop 250×250px</span>
+            <span class="app-pill is-on" id="pillApi">API :8000</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" id="btnOpenApiModal" class="btn btn-secondary">REST API</button>
+          <button type="button" id="btnShutdown" class="btn btn-danger-outline" title="Tắt server">⏻ Tắt chương trình</button>
+        </div>
+      </header>
+
+      <!-- Empty State -->
+      <section id="emptyState" class="empty-drop-card">
+        <div class="empty-icon" id="emptyIcon">🎬</div>
+        <div class="empty-title" id="emptyTitle">Chưa chọn video</div>
+        <div class="empty-sub" id="emptySub">Bấm <b>Chọn file video…</b> hoặc dán đường dẫn ở thanh bên trái để bắt đầu.</div>
+      </section>
+
+      <!-- Workspace (shown when video or image is loaded) -->
+      <section id="workspace" class="workspace hidden">
+        <!-- Video Stat Chips + Frame Scrubber -->
+        <div id="videoToolbar" class="hidden">
+          <div class="media-stat-strip" id="videoStatStrip"></div>
+
+          <div class="frame-scrubber-card">
+            <div class="frame-scrubber-row">
+              <button type="button" id="btnPrevFrame" class="btn btn-secondary btn-icon" title="Frame trước">⟨</button>
+              <input type="range" id="frameSlider" min="0" max="0" value="0" />
+              <button type="button" id="btnNextFrame" class="btn btn-secondary btn-icon" title="Frame sau">⟩</button>
+            </div>
+            <div class="frame-meta-row">
+              <label class="frame-num-wrap">
+                <span>Số frame:</span>
+                <input type="number" id="frameNumberInput" min="0" max="0" value="0" />
+              </label>
+              <span class="frame-time" id="frameTimeLabel">0.00s / 0.00s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mask Picker Strip -->
+        <div class="mask-strip-card">
+          <div class="mask-strip-head">
+            <div>
+              <span class="mask-strip-title">Mask có sẵn</span>
+              <span class="mask-strip-sub" id="maskStripSub">Chọn mask hoặc tô trực tiếp lên ảnh bên dưới</span>
+            </div>
+            <div class="mask-strip-actions">
+              <button type="button" id="btnClearActiveMask" class="btn btn-ghost btn-sm hidden">Bỏ chọn mask</button>
+              <button type="button" id="btnSaveMask" class="btn btn-secondary btn-sm">Lưu mask từ nét vẽ…</button>
+            </div>
+          </div>
+          <div id="maskGrid" class="mask-grid"></div>
+        </div>
+
+        <!-- Canvas Editor -->
+        <div class="canvas-card">
+          <div class="canvas-toolbar">
+            <span class="canvas-caption" id="canvasCaption">Tô vùng cần xóa</span>
+            <div class="canvas-btns">
+              <button type="button" id="btnUndoStroke" class="btn btn-secondary btn-sm">Hoàn tác</button>
+              <button type="button" id="btnClearCanvas" class="btn btn-secondary btn-sm">Xóa nét vẽ</button>
+            </div>
+          </div>
+          <div class="canvas-stage-wrap">
+            <div class="canvas-stage" id="canvasStage">
+              <img id="stageImage" alt="Preview" draggable="false" />
+              <canvas id="drawCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Panel -->
+        <div id="progressCard" class="progress-card hidden">
+          <div class="progress-head">
+            <span id="progressText">Đang xử lý...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+
+        <!-- Video Result -->
+        <div id="videoResultCard" class="result-card hidden">
+          <div class="result-head">
+            <h3 id="videoResultTitle">Kết quả video</h3>
+            <a id="btnDownloadVideo" class="btn btn-primary btn-sm" download>Tải video</a>
+          </div>
+          <video id="resultVideoPlayer" controls playsinline></video>
+          <div class="field-hint" id="videoResultMeta"></div>
+        </div>
+
+        <!-- Image Result -->
+        <div id="imageResultCard" class="result-card hidden">
+          <div class="result-head">
+            <h3 id="imageResultTitle">Kết quả ảnh</h3>
+            <a id="btnDownloadImage" class="btn btn-primary btn-sm" download>Tải ảnh</a>
+          </div>
+          <div class="compare-grid">
+            <div>
+              <div class="compare-label">Ảnh gốc</div>
+              <img id="resultOriginalImg" class="compare-img" alt="Original" />
+            </div>
+            <div>
+              <div class="compare-label">Kết quả</div>
+              <img id="resultOutputImg" class="compare-img" alt="Output" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: REST API -->
+  <div id="apiModal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3>REST API Server</h3>
+        <button type="button" class="modal-close" data-close="apiModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="api-status-banner">
+          <div>
+            <strong>Trạng thái:</strong> <span class="badge-on">Đang chạy</span>
+            <span id="apiBaseUrlText" class="mono"></span>
+          </div>
+          <a id="apiDocsLink" href="/docs" target="_blank" class="btn btn-secondary btn-sm">Mở Swagger Docs ↗</a>
+        </div>
+
+        <div class="tabs-bar">
+          <button type="button" class="tab-btn active" data-tab="tabHealth">Health &amp; Masks</button>
+          <button type="button" class="tab-btn" data-tab="tabVideoApi">Video (Async)</button>
+          <button type="button" class="tab-btn" data-tab="tabImageApi">Ảnh (Base64)</button>
+        </div>
+
+        <div id="tabHealth" class="tab-panel">
+          <pre class="code-box" id="curlHealth"></pre>
+        </div>
+        <div id="tabVideoApi" class="tab-panel hidden">
+          <pre class="code-box" id="curlVideo"></pre>
+        </div>
+        <div id="tabImageApi" class="tab-panel hidden">
+          <pre class="code-box" id="curlImage"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Masks -->
+  <div id="manageMasksModal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3>Quản lý danh sách mask</h3>
+        <button type="button" class="modal-close" data-close="manageMasksModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="manageMasksList" class="manage-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Save Mask -->
+  <div id="saveMaskModal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3>Lưu mask mới</h3>
+        <button type="button" class="modal-close" data-close="saveMaskModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label" for="newMaskNameInput">Tên mask</label>
+          <input type="text" id="newMaskNameInput" placeholder="Ví dụ: logo_goc_phai" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="saveMaskModal">Hủy</button>
+          <button type="button" id="btnConfirmSaveMask" class="btn btn-primary">Lưu mask</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

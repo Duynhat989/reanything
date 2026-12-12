@@ -1,0 +1,10 @@
+torch
+numpy
+pandas
+scipy
+pillow
+opencv-python-headless
+imageio-ffmpeg>=0.5
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2
