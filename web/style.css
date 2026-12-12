@@ -639,6 +639,30 @@ input[type="range"] {
   background: rgba(220, 38, 38, 0.9);
 }
 
+.mask-trash-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(9, 9, 11, 0.78);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.15s ease;
+}
+
+.mask-trash-btn:hover {
+  background: rgba(220, 38, 38, 0.92);
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #fff;
+}
+
 .mask-item-name {
   font-size: 0.78rem;
   font-weight: 650;

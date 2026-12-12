@@ -337,10 +337,32 @@
         <div class="mask-thumb-box">
           <img src="${m.thumbnail}" alt="${m.name}" />
           <span class="mask-badge ${m.compatible ? "" : "bad"}">${m.compatible ? "Khớp" : "Khác cỡ"}</span>
+          <button type="button" class="mask-trash-btn" title="Xóa mask" aria-label="Xóa mask">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
         </div>
         <div class="mask-item-name" title="${m.name}">${m.name}</div>
         <div class="mask-item-size">${m.width}×${m.height}</div>
       `;
+
+      card.querySelector(".mask-trash-btn").addEventListener("click", async (e) => {
+        e.stopPropagation();
+        try {
+          await apiJson(`/api/masks/${encodeURIComponent(m.id)}`, { method: "DELETE" });
+          if (state.activeMaskId === m.id) state.activeMaskId = null;
+          const size = currentMediaSize();
+          await loadMasks(size?.width, size?.height);
+          toast(`Đã xóa mask "${m.name}"`);
+        } catch (err) {
+          toast(err.message, true);
+        }
+      });
 
       card.addEventListener("click", () => {
         if (!m.compatible) {

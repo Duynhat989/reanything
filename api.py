@@ -983,7 +983,8 @@ def api_ui_list_masks(
 ):
     items = []
     for tpl in list_all_templates():
-        thumb = preview_thumbnail(tpl.png_path, max_dim=140)
+        mask_arr = load_template(tpl.png_path, expected_size=(tpl.width, tpl.height))
+        thumb = preview_thumbnail(mask_arr, max_side=140)
         buf = io.BytesIO()
         thumb.save(buf, format="PNG")
         b64 = base64.b64encode(buf.getvalue()).decode("ascii")
@@ -1013,7 +1014,7 @@ def api_ui_create_mask(req: CreateMaskRequest):
     if int(np.count_nonzero(mask)) == 0:
         raise HTTPException(status_code=400, detail="Mask is empty")
     try:
-        tpl = save_template(req.name, req.width, req.height, mask)
+        tpl = save_template(req.name, mask)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {

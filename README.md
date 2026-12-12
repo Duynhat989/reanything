@@ -1,4 +1,4 @@
-# RvAnything
+# ReAnything
 
 Ứng dụng xóa logo, watermark và vật thể trên **video** và **ảnh** bằng AI (LaMa TorchScript), chạy trên **FastAPI + giao diện Web HTML/CSS/JS**.
 
